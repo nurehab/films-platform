@@ -1,0 +1,64 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import film_card, page_head, empty, stars, csrf with context %}
+{% block title %}مساحتي{% endblock %}
+{% block content %}
+{{ page_head('أهلاً يا ' ~ current_user.name|first_name, 'تذاكر سينما بارتي، قائمة «هتفرج عليه بعدين»، وآراءك.', 'fa-couch') }}
+<section class="section-sm">
+    <div class="container">
+        <div class="grid-3 mb-4">
+            <div class="stat"><span class="stat-icon"><i class="fas fa-ticket-alt"></i></span><div><strong>{{ tickets|length }}</strong><span>حفلة حاجز فيها</span></div></div>
+            <div class="stat"><span class="stat-icon cyan"><i class="fas fa-bookmark"></i></span><div><strong>{{ watchlist|length }}</strong><span>فيلم في قائمتي</span></div></div>
+            <div class="stat"><span class="stat-icon gold"><i class="fas fa-star"></i></span><div><strong>{{ my_reviews|length }}</strong><span>رأي كتبته</span></div></div>
+        </div>
+
+        <h2 class="mb-3"><i class="fas fa-ticket-alt neon"></i> تذاكري</h2>
+        {% if tickets %}
+            <div class="grid-2 mb-5">
+                {% for t in tickets %}
+                    {% set past = t.starts_at < now_text[:16] %}
+                    <div class="ticket {{ 'opacity-75' if past }}">
+                        <div class="ticket-stub"><b>{{ t.starts_at[8:10]|int }}</b><span>{{ (t.starts_at|nice_date).split(' ')[1] }}</span><small>{{ (t.starts_at|show_time).split(' · ')[1] }}</small></div>
+                        <div class="ticket-body">
+                            <h3><a href="{{ url_for('party', party_id=t.id) }}">{{ t.title }}</a></h3>
+                            <p><i class="fas fa-film"></i> {{ t.film_title }} · {{ t.hall }}</p>
+                            <div class="row-meta"><span><i class="fas fa-couch"></i> الكراسي: <b>{{ t.my_seats }}</b></span></div>
+                            {% if past %}<span class="chip">خلصت</span>
+                            {% else %}
+                                <form method="post" action="{{ url_for('party_cancel', party_id=t.id) }}" data-confirm="تلغي حجزك في «{{ t.title }}»؟" data-confirm-label="إلغاء الحجز">
+                                    {{ csrf() }}<input type="hidden" name="back" value="{{ url_for('my_space') }}">
+                                    <span class="chip chip-green">مؤكد</span>
+                                    <button class="btn-link-c danger ms-2" type="submit">إلغاء الحجز</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="mb-5">{{ empty('fa-ticket-alt', 'لسه محجزتش في حفلة', 'اختار حفلة سينما بارتي واحجز كرسيك.', url_for('parties'), 'الحفلات الجاية') }}</div>
+        {% endif %}
+
+        <h2 class="mb-3" id="list"><i class="fas fa-bookmark neon-cyan"></i> قائمتي</h2>
+        {% if watchlist %}
+            <div class="film-grid mb-5">{% for f in watchlist %}{{ film_card(f) }}{% endfor %}</div>
+        {% else %}
+            <div class="mb-5">{{ empty('fa-bookmark', 'قائمتك فاضية', 'من صفحة أي فيلم دوس «هتفرج عليه بعدين».', url_for('films'), 'تصفّح الأفلام') }}</div>
+        {% endif %}
+
+        <h2 class="mb-3"><i class="fas fa-star" style="color:var(--gold)"></i> آرائي</h2>
+        {% if my_reviews %}
+            <div class="grid-2">
+                {% for r in my_reviews %}
+                    <a class="review-card d-block text-reset" href="{{ url_for('film', film_id=r.film_id) }}#review-{{ r.id }}">
+                        <div class="review-head"><b class="flex-grow-1">{{ r.film_title }}</b>{{ stars(r.rating) }}</div>
+                        <p>{{ r.body|truncate(160) }}</p>
+                        <small class="text-muted-c">{{ r.created_at|time_ago }}{% if r.replies_count %} · {{ r.replies_count }} رد{% endif %}</small>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            {{ empty('fa-comment-dots', 'لسه مكتبتش رأي', 'قيّم فيلم اتفرجت عليه وشارك رأيك مع الأعضاء.') }}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

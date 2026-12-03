@@ -1,0 +1,37 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head with context %}
+{% block title %}عن المنصة{% endblock %}
+{% block content %}
+{{ page_head('عن ' ~ SITE.name, 'منصة بسيطة لعرض معلومات الأفلام والبحث عنها، وكمان مشاهدتها لوحدك أو مع الناس.', 'fa-info') }}
+<section class="section-sm">
+    <div class="container">
+        <div class="grid-2 mb-4">
+            <div class="card-c card-pad">
+                <h2><i class="fas fa-bullseye neon"></i> فكرة المنصة</h2>
+                <p class="text-muted-c mb-0">بدل ما تلف على كذا موقع علشان تعرف قصة فيلم وأبطاله ورأي الناس فيه، {{ SITE.short_name }} بتجمع لك كل ده في مكان واحد: اسم الفيلم وقسمه وسنة إنتاجه وملخصه وبوستره، وطاقم التمثيل، وتقييمات الأعضاء. والإدارة بتضيف وتعدّل وتحذف الأفلام من لوحة تحكم سهلة.</p>
+            </div>
+            <div class="card-c card-pad">
+                <h2><i class="fas fa-users neon-cyan"></i> لمين؟</h2>
+                <p class="text-muted-c mb-0">لأي حد بيحب السينما بكل أنواعها: العربي والإنجليزي والأنمي والإيطالي والهندي والكوري وغيرهم. سواء بتحب تتفرج لوحدك، أو بتحب جو السينما مع ناس بتشاركك نفس الذوق في حفلات «سينما بارتي».</p>
+            </div>
+        </div>
+        <h2 class="mb-3">تقدر تعمل إيه؟</h2>
+        <div class="grid-3">
+            {% for icon, title, text in [
+                ('fa-search', 'تدوّر على أي فيلم', 'بالاسم العربي أو الإنجليزي، أو تصفّي بالقسم والنوع والترتيب.'),
+                ('fa-info-circle', 'تعرف تفاصيله', 'الملخص والمدة وسنة الإنتاج والإعلان وطاقم التمثيل.'),
+                ('fa-user-astronaut', 'تتابع الممثلين', 'كل ممثل ليه صفحة فيها أعماله ودوره في كل فيلم.'),
+                ('fa-star', 'تقيّم وتكتب رأيك', 'تقييم من 5 نجوم ورأي مكتوب، والأعضاء يردوا على بعض.'),
+                ('fa-play', 'مشاهدة فردية', 'شغّل الفيلم المتاح واطفي الأنوار وكأنك في السينما.'),
+                ('fa-ticket-alt', 'سينما بارتي', 'حفلات بمواعيد وقاعات، وتختار كرسيك من خريطة القاعة.'),
+            ] %}
+                <div class="card-c card-pad">
+                    <span class="stat-icon mb-3"><i class="fas {{ icon }}"></i></span>
+                    <h3 class="h5 mb-1" style="font-family:var(--font-body);font-weight:700">{{ title }}</h3>
+                    <p class="text-muted-c mb-0 small">{{ text }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

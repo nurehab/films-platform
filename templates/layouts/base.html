@@ -1,0 +1,152 @@
+{% from 'partials/ui.html' import avatar with context %}
+{% set ep = request.endpoint %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B0B12">
+    <title>{% block title %}{% endblock %} | {{ SITE.name }}</title>
+    {# Pick the theme before the page paints: the saved choice, otherwise the device's theme. #}
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem('theme'); } catch (e) {}
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='common/theme.css') }}">
+    {% block page_css %}{% endblock %}
+</head>
+<body>
+    {% include 'partials/toasts.html' %}
+
+    <header class="site-header" id="siteHeader">
+        <nav class="container nav-inner" aria-label="القائمة الرئيسية">
+            {% include 'partials/brand.html' %}
+
+            <div class="nav-links" id="mainNav">
+                <a href="{{ url_for('index') }}" class="{{ 'active' if ep == 'index' }}">الرئيسية</a>
+                <a href="{{ url_for('films') }}" class="{{ 'active' if ep in ('films', 'film', 'watch') }}">الأفلام</a>
+                <a href="{{ url_for('actors') }}" class="{{ 'active' if ep in ('actors', 'actor') }}">الممثلين</a>
+                <a href="{{ url_for('parties') }}" class="{{ 'active' if ep in ('parties', 'party') }}">سينما بارتي</a>
+                {% if current_user and not current_user.is_admin %}
+                    <a href="{{ url_for('my_space') }}" class="{{ 'active' if ep == 'my_space' }}">مساحتي</a>
+                {% endif %}
+                <a href="{{ url_for('about') }}" class="{{ 'active' if ep == 'about' }}">عن المنصة</a>
+                {% if not current_user %}
+                    <div class="nav-links-auth d-xl-none">
+                        <a href="{{ url_for('login') }}" class="btn btn-ghost">دخول</a>
+                        <a href="{{ url_for('register') }}" class="btn btn-primary">حساب جديد</a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="nav-tools">
+                <div class="clock" title="الساعة الآن (توقيت القاهرة)">
+                    <i class="far fa-clock"></i>
+                    <span class="clock-time" id="clockTime">--:--:--</span>
+                    <span class="clock-date d-none d-xxl-inline" id="clockDate"></span>
+                </div>
+                <button type="button" class="icon-btn" id="themeToggle" aria-label="تبديل الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">
+                    <i class="fas fa-moon"></i>
+                </button>
+                {% if current_user %}
+                    <div class="dropdown">
+                        <button class="user-chip" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="حسابي">
+                            {{ avatar(current_user.name, 'sm') }}
+                            <span class="d-none d-md-inline">{{ current_user.name|first_name }}</span>
+                            <i class="fas fa-chevron-down small"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-start">
+                            <div class="dd-head">
+                                <strong>{{ current_user.name }}</strong>
+                                <small>{{ 'إدارة المنصة' if current_user.is_admin else current_user.email }}</small>
+                            </div>
+                            {% if current_user.is_admin %}
+                                <a class="dropdown-item" href="{{ url_for('admin_dashboard') }}"><i class="fas fa-chart-pie"></i> لوحة التحكم</a>
+                                <a class="dropdown-item" href="{{ url_for('admin_film_form') }}"><i class="fas fa-plus"></i> إضافة فيلم</a>
+                            {% else %}
+                                <a class="dropdown-item" href="{{ url_for('my_space') }}"><i class="fas fa-ticket-alt"></i> تذاكري</a>
+                                <a class="dropdown-item" href="{{ url_for('my_space') }}#list"><i class="fas fa-bookmark"></i> قائمتي</a>
+                            {% endif %}
+                            <form method="post" action="{{ url_for('logout') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="dropdown-item text-danger" type="submit"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-ghost btn-sm d-none d-xl-inline-flex">دخول</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm d-none d-xl-inline-flex">حساب جديد</a>
+                {% endif %}
+                <button class="icon-btn d-xl-none" type="button" id="navToggle" aria-controls="mainNav" aria-expanded="false" aria-label="القائمة">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </nav>
+
+        {% if current_user and current_user.is_admin %}
+            {% set tabs = [('admin_dashboard', 'fa-chart-pie', 'لوحة التحكم', ['admin_dashboard']),
+                           ('admin_films', 'fa-film', 'الأفلام', ['admin_films', 'admin_film_form']),
+                           ('admin_actors', 'fa-user-astronaut', 'الممثلين', ['admin_actors']),
+                           ('admin_categories', 'fa-layer-group', 'الأقسام', ['admin_categories']),
+                           ('admin_parties', 'fa-ticket-alt', 'سينما بارتي', ['admin_parties']),
+                           ('admin_members', 'fa-users', 'الأعضاء والآراء', ['admin_members'])] %}
+            <div class="workbar">
+                <div class="container workbar-inner">
+                    {% for endpoint, icon, label, group in tabs %}
+                        <a href="{{ url_for(endpoint) }}" class="{{ 'active' if ep in group }}"><i class="fas {{ icon }}"></i> {{ label }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </header>
+
+    <main class="site-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    {% include 'partials/brand.html' %}
+                    <p class="footer-about">منصة بسيطة لعشاق السينما: تفاصيل الأفلام والممثلين، تقييمات وآراء الأعضاء، مشاهدة فردية، وحفلات «سينما بارتي» بنظام حجز الكراسي.</p>
+                </div>
+                <div>
+                    <h6>الأقسام</h6>
+                    <div class="footer-links">
+                        {% for c in nav_categories %}
+                            <a href="{{ url_for('films', category=c.id) }}"><i class="fas {{ c.icon }}"></i> {{ c.name }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div>
+                    <h6>استكشف</h6>
+                    <a href="{{ url_for('films', sort='top') }}"><i class="fas fa-star"></i> الأعلى تقييمًا</a>
+                    <a href="{{ url_for('films', sort='latest') }}"><i class="fas fa-bolt"></i> أحدث الإضافات</a>
+                    <a href="{{ url_for('actors') }}"><i class="fas fa-user-astronaut"></i> الممثلين وأعمالهم</a>
+                    <a href="{{ url_for('parties') }}"><i class="fas fa-ticket-alt"></i> حفلات سينما بارتي</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© {{ year_now }} {{ SITE.name }}</span>
+                <span>معمولة بحب للسينما <i class="fas fa-heart"></i></span>
+            </div>
+        </div>
+    </footer>
+
+    {% include 'partials/confirm_modal.html' %}
+    <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='common/app.js') }}"></script>
+    {% block page_js %}{% endblock %}
+</body>
+</html>

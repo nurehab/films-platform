@@ -1,0 +1,25 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import party_card, page_head, empty with context %}
+{% block title %}سينما بارتي{% endblock %}
+{% block content %}
+{{ page_head('سينما بارتي', 'حفلات مشاهدة جماعية بنظام السينما: اختار الحفلة، واحجز كراسيك من خريطة القاعة.', 'fa-ticket-alt') }}
+<section class="section-sm">
+    <div class="container">
+        <div class="how-party">
+            <div><span>1</span><b>اختار الحفلة</b><small>كل حفلة ليها فيلم وقاعة وميعاد.</small></div>
+            <div><span>2</span><b>اختار كراسيك</b><small>لحد 6 كراسي من الخريطة.</small></div>
+            <div><span>3</span><b>التذكرة جاهزة</b><small>هتلاقيها في «مساحتي».</small></div>
+        </div>
+        <h2 class="mb-3">الحفلات الجاية</h2>
+        {% if upcoming %}
+            <div class="grid-3">{% for p in upcoming %}{{ party_card(p) }}{% endfor %}</div>
+        {% else %}
+            {{ empty('fa-calendar-times', 'مفيش حفلات جاية دلوقتي', 'تابعنا، الإدارة بتنزّل حفلات جديدة باستمرار. لحد ما تيجي اتفرج لوحدك!', url_for('films'), 'تصفّح الأفلام') }}
+        {% endif %}
+        {% if past %}
+            <h2 class="mt-5 mb-3 text-muted-c">حفلات فاتت</h2>
+            <div class="grid-3 past">{% for p in past %}{{ party_card(p) }}{% endfor %}</div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,113 @@
+{# Small reusable pieces of UI. Import with: {% from 'partials/ui.html' import poster, ... with context %} #}
+
+{% set GENRE_ICONS = {'action': 'fa-bolt', 'drama': 'fa-theater-masks', 'comedy': 'fa-laugh-beam', 'scifi': 'fa-rocket',
+                      'animation': 'fa-magic', 'romance': 'fa-heart', 'thriller': 'fa-user-secret', 'horror': 'fa-ghost',
+                      'adventure': 'fa-compass', 'family': 'fa-child'} %}
+
+{% macro avatar(name, size='md') -%}
+    <span class="avatar avatar-{{ size }} tone-{{ (name|length) % 4 }}" aria-hidden="true">{{ name|initials }}</span>
+{%- endmacro %}
+
+{% macro stars(rating) -%}
+    {% set r = (rating or 0)|round|int %}
+    <span class="stars" aria-label="{{ rating or 0 }} من 5">
+        {%- for n in range(1, 6) %}<i class="{{ 'fas' if n <= r else 'far' }} fa-star"></i>{% endfor -%}
+    </span>
+{%- endmacro %}
+
+{# The poster: the uploaded image, or a generated one with the title and the genre icon. #}
+{% macro poster(f, badges=True) -%}
+    <span class="poster p-{{ f.id % 6 }}">
+        {% if f.poster %}
+            <img src="{{ url_for('static', filename='uploads/' ~ f.poster) }}" alt="بوستر {{ f.title }}" loading="lazy">
+        {% else %}
+            <span class="poster-art" aria-hidden="true">
+                <i class="fas {{ GENRE_ICONS.get(f.genre, 'fa-film') }}"></i>
+                <b>{{ f.title }}</b>
+                {% if f.original_title %}<small>{{ f.original_title }}</small>{% endif %}
+            </span>
+        {% endif %}
+        {% if badges %}
+            {% if f.avg_rating %}<span class="rating"><i class="fas fa-star"></i> {{ f.avg_rating }}</span>{% endif %}
+            {% if f.watch_url %}<span class="free"><i class="fas fa-play"></i> شاهد الآن</span>{% endif %}
+        {% endif %}
+    </span>
+{%- endmacro %}
+
+{% macro film_card(f, role=None) -%}
+    <a class="film-card" href="{{ url_for('film', film_id=f.id) }}">
+        <span class="position-relative d-block">
+            {{ poster(f) }}
+            <span class="play" aria-hidden="true"><span><i class="fas fa-play"></i></span></span>
+        </span>
+        <span>
+            <h3>{{ f.title }}</h3>
+            <span class="meta">
+                <span>{{ f.year }}</span>
+                <span>{{ GENRES.get(f.genre, '') }}</span>
+                {% if role %}<span>دور: {{ role }}</span>{% elif f.category_name %}<span>{{ f.category_name }}</span>{% endif %}
+            </span>
+        </span>
+    </a>
+{%- endmacro %}
+
+{% macro headshot(a, size='') -%}
+    <span class="headshot {{ size }} p-{{ a.id % 6 }}" aria-hidden="true">
+        {% if a.photo %}<img src="{{ url_for('static', filename='uploads/' ~ a.photo) }}" alt="" loading="lazy">{% else %}{{ a.name|initials }}{% endif %}
+    </span>
+{%- endmacro %}
+
+{% macro actor_card(a) -%}
+    <a class="actor-card" href="{{ url_for('actor', actor_id=a.id) }}">
+        {{ headshot(a) }}
+        <h3>{{ a.name }}</h3>
+        <small>{% if a.nationality %}{{ a.nationality }} · {% endif %}{{ a.works }} {{ 'عمل' if a.works != 1 else 'عمل واحد' }}</small>
+    </a>
+{%- endmacro %}
+
+{% macro party_card(p) -%}
+    {% set left = p.capacity - p.booked %}
+    <a class="ticket" href="{{ url_for('party', party_id=p.id) }}">
+        <div class="ticket-stub">
+            <b>{{ p.starts_at[8:10]|int }}</b>
+            <span>{{ (p.starts_at|nice_date).split(' ')[1] }}</span>
+            <small>{{ (p.starts_at|show_time).split(' · ')[1] }}</small>
+        </div>
+        <div class="ticket-body">
+            <h3>{{ p.title }}</h3>
+            <p><i class="fas fa-film"></i> {{ p.film_title }}</p>
+            <div class="row-meta">
+                <span><i class="fas fa-door-open"></i> {{ p.hall }}</span>
+                <span><i class="far fa-clock"></i> {{ p.duration_min|duration }}</span>
+            </div>
+            <div class="seats-bar" title="{{ p.booked }} من {{ p.capacity }} محجوز"><i style="width: {{ (p.booked / p.capacity * 100) if p.capacity else 0 }}%"></i></div>
+            <span class="seats-left {{ 'full' if left <= 0 }}">{% if left > 0 %}{{ left }} كرسي فاضي من {{ p.capacity }}{% else %}كاملة العدد{% endif %}</span>
+        </div>
+    </a>
+{%- endmacro %}
+
+{% macro empty(icon, title, text, link=None, label=None) -%}
+    <div class="empty">
+        <span class="empty-icon"><i class="fas {{ icon }}"></i></span>
+        <h3>{{ title }}</h3>
+        <p>{{ text }}</p>
+        {% if link %}<a href="{{ link }}" class="btn btn-primary">{{ label }}</a>{% endif %}
+    </div>
+{%- endmacro %}
+
+{% macro page_head(title, text, icon='fa-film') -%}
+    <section class="page-head">
+        <div class="container">
+            <div class="page-head-inner">
+                <span class="page-head-icon"><i class="fas {{ icon }}"></i></span>
+                <div>
+                    <h1>{{ title }}</h1>
+                    {% if text %}<p>{{ text }}</p>{% endif %}
+                </div>
+                {% if caller %}<div class="page-head-actions">{{ caller() }}</div>{% endif %}
+            </div>
+        </div>
+    </section>
+{%- endmacro %}
+
+{% macro csrf() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}

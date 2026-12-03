@@ -1,0 +1,23 @@
+{# Shared confirmation dialog for forms marked data-confirm="…" (see common/app.js).
+   data-confirm-notes="label" adds a text box that fills the form's "notes" field. #}
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmTitle">متأكد؟</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" id="confirmText"></p>
+                <div class="mt-3" id="confirmNotesBox" hidden>
+                    <label class="form-label" for="confirmNotes" id="confirmNotesLabel">ملاحظات</label>
+                    <textarea class="form-control" id="confirmNotes" rows="4" maxlength="1000"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">تراجع</button>
+                <button type="button" class="btn btn-danger" id="confirmOk">تأكيد</button>
+            </div>
+        </div>
+    </div>
+</div>

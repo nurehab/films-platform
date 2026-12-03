@@ -1,0 +1,62 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, empty, csrf with context %}
+{% block title %}إدارة سينما بارتي{% endblock %}
+{% block content %}
+{{ page_head('سينما بارتي', 'اعمل حفلة: فيلم + قاعة + ميعاد + عدد الكراسي، وتابع مين حجز.', 'fa-ticket-alt') }}
+<section class="section-sm">
+    <div class="container admin-split">
+        <form method="post" class="card-c card-pad side-form" data-validate action="{{ url_for('admin_parties', edit=editing.id) if editing else url_for('admin_parties') }}">
+            {{ csrf() }}
+            <h2>{{ 'تعديل الحفلة' if editing else 'حفلة جديدة' }}</h2>
+            <div data-field>
+                <label class="form-label" for="film_id">الفيلم</label>
+                <select class="form-select" id="film_id" name="film_id" required>
+                    <option value="">اختار الفيلم…</option>
+                    {% for f in films %}<option value="{{ f.id }}" {{ 'selected' if form.film_id == f.id|string }}>{{ f.title }}</option>{% endfor %}
+                </select>
+            </div>
+            <div data-field><label class="form-label" for="title">عنوان الحفلة</label><input class="form-control" id="title" name="title" value="{{ form.title }}" minlength="3" maxlength="100" required placeholder="مثلاً: سهرة الخيال العلمي"></div>
+            <div class="row g-2">
+                <div class="col-6" data-field><label class="form-label" for="hall">القاعة</label><input class="form-control" id="hall" name="hall" value="{{ form.hall }}" minlength="2" maxlength="60" required></div>
+                <div class="col-6" data-field><label class="form-label" for="starts_at">الميعاد</label><input class="form-control" type="datetime-local" id="starts_at" name="starts_at" value="{{ form.starts_at }}" required></div>
+                <div class="col-6" data-field><label class="form-label" for="seat_rows">عدد الصفوف</label><input class="form-control" type="number" id="seat_rows" name="seat_rows" value="{{ form.seat_rows }}" min="1" max="12" required></div>
+                <div class="col-6" data-field><label class="form-label" for="seats_per_row">كراسي في الصف</label><input class="form-control" type="number" id="seats_per_row" name="seats_per_row" value="{{ form.seats_per_row }}" min="2" max="16" required></div>
+            </div>
+            <div data-field><label class="form-label" for="note">ملاحظة للحضور (اختياري)</label><textarea class="form-control" id="note" name="note" rows="2" maxlength="300">{{ form.note }}</textarea></div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary flex-grow-1" type="submit"><i class="fas fa-save"></i> {{ 'حفظ' if editing else 'إضافة الحفلة' }}</button>
+                {% if editing %}<a class="btn btn-ghost" href="{{ url_for('admin_parties') }}">إلغاء</a>{% endif %}
+            </div>
+        </form>
+        <div class="row-list">
+            {% for p in parties %}
+                {% set past = p.starts_at < now_text[:16] %}
+                <div class="card-c card-pad {{ 'editing row-item' if editing and editing.id == p.id }} party-admin {{ 'opacity-75' if past }}">
+                    <div class="d-flex align-items-start gap-3">
+                        <span class="row-ic"><i class="fas fa-ticket-alt"></i></span>
+                        <div class="row-body">
+                            <h3><a class="text-reset" href="{{ url_for('party', party_id=p.id) }}">{{ p.title }}</a> {% if past %}<span class="chip">خلصت</span>{% endif %}</h3>
+                            <p>{{ p.film_title }} · {{ p.starts_at|show_time }} · {{ p.hall }}</p>
+                            <p><span class="chip chip-cyan">{{ p.booked }} / {{ p.capacity }} كرسي محجوز</span></p>
+                        </div>
+                        <div class="row-actions">
+                            <a class="icon-btn" href="{{ url_for('admin_parties', edit=p.id) }}" aria-label="تعديل {{ p.title }}"><i class="fas fa-pen"></i></a>
+                            <form method="post" action="{{ url_for('admin_party_delete', party_id=p.id) }}" data-confirm="تحذف حفلة «{{ p.title }}»؟ هتتلغي كل الحجوزات ({{ p.booked }} كرسي).">
+                                {{ csrf() }}<button class="icon-btn" type="submit" aria-label="حذف {{ p.title }}"><i class="far fa-trash-alt"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    {% if attendees.get(p.id) %}
+                        <details class="attendees">
+                            <summary>الحضور ({{ attendees[p.id]|length }})</summary>
+                            <ul>{% for a in attendees[p.id] %}<li><b>{{ a.name }}</b> <span class="cell-sub ltr">{{ a.email }}</span> — {{ a.seats }}</li>{% endfor %}</ul>
+                        </details>
+                    {% endif %}
+                </div>
+            {% else %}
+                {{ empty('fa-ticket-alt', 'مفيش حفلات', 'اعمل أول حفلة سينما بارتي.') }}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import poster, film_card, headshot, party_card, stars, avatar, csrf with context %}
+{% block title %}{{ film.title }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='film/film.css') }}">{% endblock %}
+{% block content %}
+{% set is_member = current_user and not current_user.is_admin %}
+<section class="film-hero p-{{ film.id % 6 }}">
+    <div class="container film-hero-grid">
+        <div class="film-hero-poster">{{ poster(film) }}</div>
+        <div class="film-hero-info">
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                {% if film.category_name %}<a class="chip chip-dark" href="{{ url_for('films', category=film.category_id) }}"><i class="fas {{ film.category_icon }}"></i> {{ film.category_name }}</a>{% endif %}
+                <a class="chip chip-dark" href="{{ url_for('films', genre=film.genre) }}">{{ GENRES[film.genre] }}</a>
+            </div>
+            <h1>{{ film.title }}</h1>
+            {% if film.original_title %}<p class="original ltr">{{ film.original_title }}</p>{% endif %}
+            <div class="facts">
+                <span><i class="far fa-calendar"></i> {{ film.year }}</span>
+                <span><i class="far fa-clock"></i> {{ film.duration_min|duration }}</span>
+                <span><i class="far fa-eye"></i> {{ film.views }} مشاهدة</span>
+                <span class="score"><i class="fas fa-star"></i> {% if film.avg_rating %}<b>{{ film.avg_rating }}</b>/5 · {{ film.reviews_count }} تقييم{% else %}لسه مفيش تقييم{% endif %}</span>
+            </div>
+            <p class="summary">{{ film.summary }}</p>
+            <div class="d-flex flex-wrap gap-2">
+                {% if film.watch_url %}
+                    <a href="{{ url_for('watch', film_id=film.id) }}" class="btn btn-primary btn-lg"><i class="fas fa-play"></i> شاهد الفيلم</a>
+                {% endif %}
+                {% if film.trailer_url %}<a href="#trailer" class="btn btn-glass btn-lg"><i class="fas fa-film"></i> الإعلان</a>{% endif %}
+                {% if parties %}<a href="#parties" class="btn btn-cyan btn-lg"><i class="fas fa-ticket-alt"></i> احضره في سينما بارتي</a>{% endif %}
+                {% if is_member %}
+                    <form method="post" action="{{ url_for('toggle_watchlist', film_id=film.id) }}">
+                        {{ csrf() }}
+                        <button class="btn btn-glass btn-lg" type="submit" aria-pressed="{{ 'true' if in_list else 'false' }}">
+                            <i class="{{ 'fas' if in_list else 'far' }} fa-bookmark"></i> {{ 'في قائمتي' if in_list else 'هتفرج عليه بعدين' }}
+                        </button>
+                    </form>
+                {% elif current_user and current_user.is_admin %}
+                    <a href="{{ url_for('admin_film_form', film_id=film.id) }}" class="btn btn-glass btn-lg"><i class="fas fa-pen"></i> تعديل</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-sm">
+    <div class="container film-layout">
+        <div class="film-main">
+            {% if cast %}
+                <h2 class="block-title"><i class="fas fa-user-astronaut"></i> طاقم التمثيل</h2>
+                <div class="cast-row">
+                    {% for a in cast %}
+                        <a class="cast-item" href="{{ url_for('actor', actor_id=a.id) }}">
+                            {{ headshot(a, 'sm') }}
+                            <span><b>{{ a.name }}</b>{% if a.role_name %}<small>{{ a.role_name }}</small>{% endif %}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% set trailer = film.trailer_url|video_embed %}
+            {% if film.trailer_url %}
+                <h2 class="block-title" id="trailer"><i class="fas fa-film"></i> الإعلان</h2>
+                {% if trailer %}
+                    <div class="video-frame"><iframe src="{{ trailer }}" title="إعلان {{ film.title }}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+                {% else %}
+                    <a href="{{ film.trailer_url }}" target="_blank" rel="noopener" class="btn btn-ghost"><i class="fas fa-external-link-alt"></i> افتح الإعلان</a>
+                {% endif %}
+            {% endif %}
+
+            <h2 class="block-title" id="reviews"><i class="fas fa-comments"></i> آراء الأعضاء {% if reviews %}<span class="chip">{{ reviews|length }}</span>{% endif %}</h2>
+            {% if is_member %}
+                <form method="post" action="{{ url_for('add_review', film_id=film.id) }}" class="review-form card-c" data-validate>
+                    {{ csrf() }}
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+                        <b>{{ 'عدّل تقييمك' if my_review else 'قيّم الفيلم' }}</b>
+                        <div class="star-input" role="radiogroup" aria-label="عدد النجوم">
+                            {% for n in range(5, 0, -1) %}
+                                <input type="radio" id="star{{ n }}" name="rating" value="{{ n }}" {{ 'checked' if my_review and my_review.rating == n }} required>
+                                <label for="star{{ n }}" title="{{ n }} من 5"><i class="fas fa-star"></i></label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div data-field>
+                        <textarea class="form-control" name="body" rows="3" minlength="3" maxlength="1000" required placeholder="إيه رأيك في الفيلم؟ (من غير حرق للأحداث 🙏)">{{ my_review.body if my_review else '' }}</textarea>
+                    </div>
+                    <div class="text-start mt-2"><button class="btn btn-primary" type="submit"><i class="fas fa-paper-plane"></i> {{ 'حفظ التعديل' if my_review else 'انشر رأيك' }}</button></div>
+                </form>
+            {% elif not current_user %}
+                <p class="card-c card-pad text-muted-c"><a href="{{ url_for('login', next=request.path) }}">سجّل دخولك</a> علشان تقيّم وتكتب رأيك وترد على الأعضاء.</p>
+            {% endif %}
+
+            {% for r in reviews %}
+                <article class="review-card" id="review-{{ r.id }}">
+                    <div class="review-head">
+                        {{ avatar(r.name, 'md') }}
+                        <div class="flex-grow-1"><b>{{ r.name }}{% if current_user and r.user_id == current_user.id %} <span class="chip chip-pink">إنت</span>{% endif %}</b><small>{{ r.created_at|time_ago }}</small></div>
+                        {{ stars(r.rating) }}
+                    </div>
+                    <p>{{ r.body }}</p>
+                    {% if replies.get(r.id) %}
+                        <div class="replies">
+                            {% for p in replies[r.id] %}
+                                <div class="reply">
+                                    {{ avatar(p.name, 'sm') }}
+                                    <div>
+                                        <b>{{ p.name }}</b>{% if p.is_admin %} <span class="chip chip-cyan">الإدارة</span>{% endif %} <small>{{ p.created_at|time_ago }}</small>
+                                        <p>{{ p.body }}</p>
+                                    </div>
+                                    {% if current_user and (p.user_id == current_user.id or current_user.is_admin) %}
+                                        <form method="post" action="{{ url_for('delete_reply', reply_id=p.id) }}" data-confirm="تحذف الرد ده؟">
+                                            {{ csrf() }}<button class="btn-link-c danger" type="submit" aria-label="حذف الرد"><i class="far fa-trash-alt"></i></button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="review-actions">
+                        {% if current_user %}
+                            <details>
+                                <summary class="btn-link-c"><i class="fas fa-reply"></i> ردّ</summary>
+                                <form method="post" action="{{ url_for('add_reply', review_id=r.id) }}" class="reply-form">
+                                    {{ csrf() }}
+                                    <input class="form-control" name="body" minlength="2" maxlength="500" required placeholder="اكتب ردّك على {{ r.name|first_name }}…" aria-label="الرد">
+                                    <button class="btn btn-soft btn-sm" type="submit">إرسال</button>
+                                </form>
+                            </details>
+                        {% endif %}
+                        {% if current_user and (r.user_id == current_user.id or current_user.is_admin) %}
+                            <form method="post" action="{{ url_for('delete_review', review_id=r.id) }}" data-confirm="تحذف الرأي ده والردود اللي عليه؟">
+                                {{ csrf() }}<button class="btn-link-c danger" type="submit"><i class="far fa-trash-alt"></i> حذف</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </article>
+            {% else %}
+                <p class="text-muted-c">لسه محدش كتب رأيه. كن أول واحد!</p>
+            {% endfor %}
+        </div>
+
+        <aside class="film-side">
+            <div class="card-c card-pad rating-box">
+                <div class="big-score"><b>{{ film.avg_rating or '–' }}</b><span>{{ stars(film.avg_rating) }}<small>{{ film.reviews_count }} تقييم</small></span></div>
+                {% for n in range(5, 0, -1) %}
+                    {% set c = star_counts[n] %}
+                    <div class="bar-row"><span>{{ n }} <i class="fas fa-star"></i></span><span class="bar"><i style="width: {{ (c / reviews|length * 100) if reviews else 0 }}%"></i></span><small>{{ c }}</small></div>
+                {% endfor %}
+            </div>
+
+            <div id="parties">
+                <h2 class="block-title"><i class="fas fa-ticket-alt"></i> سينما بارتي</h2>
+                {% for p in parties %}
+                    <div class="mb-3">{{ party_card(p) }}</div>
+                {% else %}
+                    <p class="text-muted-c small">مفيش حفلات جاية للفيلم ده دلوقتي.{% if current_user and current_user.is_admin %} <a href="{{ url_for('admin_parties', film=film.id) }}">اعمل حفلة</a>{% endif %}</p>
+                {% endfor %}
+            </div>
+
+            {% if related %}
+                <h2 class="block-title"><i class="fas fa-magic"></i> ممكن يعجبك</h2>
+                <div class="related">
+                    {% for f in related %}{{ film_card(f) }}{% endfor %}
+                </div>
+            {% endif %}
+        </aside>
+    </div>
+</section>
+{% endblock %}

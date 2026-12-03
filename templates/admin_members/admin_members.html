@@ -1,0 +1,55 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, avatar, stars, empty, csrf with context %}
+{% block title %}الأعضاء والآراء{% endblock %}
+{% block content %}
+{{ page_head('الأعضاء والآراء', 'حسابات الأعضاء ونشاطهم، ومراجعة آخر الآراء.', 'fa-users') }}
+<section class="section-sm">
+    <div class="container">
+        <h2 class="mb-3">الأعضاء ({{ members|length }})</h2>
+        {% if members %}
+            <div class="table-wrap mb-5">
+                <table class="table-c">
+                    <thead><tr><th>العضو</th><th>تاريخ التسجيل</th><th>آراء</th><th>كراسي محجوزة</th><th>قائمته</th><th></th></tr></thead>
+                    <tbody>
+                        {% for m in members %}
+                            <tr>
+                                <td><div class="d-flex align-items-center gap-2">{{ avatar(m.name, 'sm') }}<div><div class="cell-title">{{ m.name }}</div><div class="cell-sub ltr text-end">{{ m.email }}</div></div></div></td>
+                                <td class="cell-sub">{{ m.created_at|nice_date }}</td>
+                                <td>{{ m.reviews_count }}</td>
+                                <td>{{ m.seats_count }}</td>
+                                <td>{{ m.list_count }}</td>
+                                <td><div class="row-actions">
+                                    <form method="post" action="{{ url_for('admin_member_delete', user_id=m.id) }}" data-confirm="تحذف حساب {{ m.name }}؟ هتتحذف آراؤه وردوده وحجوزاته.">
+                                        {{ csrf() }}<button class="icon-btn" type="submit" aria-label="حذف {{ m.name }}"><i class="far fa-trash-alt"></i></button>
+                                    </form>
+                                </div></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="mb-5">{{ empty('fa-users', 'لسه مفيش أعضاء', 'الأعضاء بيعملوا حساباتهم من صفحة التسجيل.') }}</div>
+        {% endif %}
+
+        <h2 class="mb-3">آخر الآراء</h2>
+        {% for r in reviews %}
+            <div class="card-c row-item mb-2">
+                {{ avatar(r.name, 'md') }}
+                <div class="row-body">
+                    <h3>{{ r.name }} <small class="text-muted-c fw-normal">عن <a href="{{ url_for('film', film_id=r.film_id) }}#review-{{ r.id }}">{{ r.film_title }}</a></small></h3>
+                    <p>{{ stars(r.rating) }} · {{ r.created_at|time_ago }}</p>
+                    <p style="color:var(--ink-2)">{{ r.body|truncate(220) }}</p>
+                </div>
+                <div class="row-actions">
+                    <form method="post" action="{{ url_for('delete_review', review_id=r.id) }}" data-confirm="تحذف الرأي ده والردود عليه؟">
+                        {{ csrf() }}<button class="icon-btn" type="submit" aria-label="حذف الرأي"><i class="far fa-trash-alt"></i></button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            {{ empty('fa-comments', 'مفيش آراء', 'لما الأعضاء يقيّموا الأفلام هتظهر هنا.') }}
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

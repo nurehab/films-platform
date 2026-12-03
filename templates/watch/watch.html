@@ -1,0 +1,56 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import film_card, poster, empty with context %}
+{% block title %}مشاهدة {{ film.title }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='watch/watch.css') }}">{% endblock %}
+{% block content %}
+{% set player = film.watch_url|video_embed %}
+<section class="theater" id="theater">
+    <div class="container">
+        <div class="theater-top">
+            <a href="{{ url_for('film', film_id=film.id) }}" class="back"><i class="fas fa-arrow-right"></i> {{ film.title }}</a>
+            <button type="button" class="btn btn-glass btn-sm" id="lightsBtn" aria-pressed="false"><i class="far fa-lightbulb"></i> <span>اطفي الأنوار</span></button>
+        </div>
+        {% if player %}
+            <div class="player"><iframe src="{{ player }}" title="{{ film.title }}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        {% elif film.watch_url %}
+            <div class="player no-embed">
+                <div><i class="fas fa-external-link-alt"></i><h2>الفيلم متاح على موقع خارجي</h2>
+                <a href="{{ film.watch_url }}" target="_blank" rel="noopener" class="btn btn-primary"><i class="fas fa-play"></i> افتح المشاهدة</a></div>
+            </div>
+        {% else %}
+            <div class="player no-embed">
+                <div><i class="fas fa-hourglass-half"></i><h2>الفيلم لسه مش متاح للمشاهدة الفردية</h2>
+                <p>تقدر تقرا تفاصيله وآراء الأعضاء، أو تحضره في حفلة سينما بارتي.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <a href="{{ url_for('film', film_id=film.id) }}" class="btn btn-primary">تفاصيل الفيلم</a>
+                    <a href="{{ url_for('parties') }}" class="btn btn-glass">سينما بارتي</a>
+                </div></div>
+            </div>
+        {% endif %}
+        <div class="theater-info">
+            <h1>{{ film.title }}</h1>
+            <p>{{ film.year }} · {{ GENRES[film.genre] }} · {{ film.duration_min|duration }}{% if film.category_name %} · {{ film.category_name }}{% endif %}</p>
+        </div>
+    </div>
+</section>
+<section class="section-sm up-next">
+    <div class="container">
+        <div class="section-head"><div><span class="kicker">بعد كده</span><h2>اتفرج كمان</h2></div></div>
+        <div class="film-grid">{% for f in up_next %}{{ film_card(f) }}{% endfor %}</div>
+    </div>
+</section>
+{% endblock %}
+{% block page_js %}
+<script>
+    // "Lights off": dim everything around the player, like a cinema.
+    (function () {
+        var button = document.getElementById('lightsBtn');
+        button.addEventListener('click', function () {
+            var off = document.body.classList.toggle('lights-off');
+            button.setAttribute('aria-pressed', off ? 'true' : 'false');
+            button.querySelector('span').textContent = off ? 'نوّر تاني' : 'اطفي الأنوار';
+            button.querySelector('i').className = off ? 'fas fa-lightbulb' : 'far fa-lightbulb';
+        });
+    })();
+</script>
+{% endblock %}

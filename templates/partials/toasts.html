@@ -1,0 +1,13 @@
+{# Flash messages as toasts. Reading them here also clears them from the session. #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+    <div class="toasts" aria-live="polite">
+        {% for category, message in messages %}
+            {% set kind = 'error' if category == 'error' else 'success' %}
+            <div class="toast-c toast-{{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">
+                <span class="toast-icon"><i class="fas {{ 'fa-exclamation' if kind == 'error' else 'fa-check' }}"></i></span>
+                <p>{{ message }}</p>
+                <button type="button" class="toast-close" aria-label="إغلاق">&times;</button>
+            </div>
+        {% endfor %}
+    </div>
+{% endwith %}

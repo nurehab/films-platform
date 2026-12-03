@@ -1,0 +1,60 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, poster, stars with context %}
+{% block title %}لوحة التحكم{% endblock %}
+{% block content %}
+{% call page_head('لوحة التحكم', 'نظرة سريعة على المنصة: الأفلام والمشاهدات والآراء والحفلات.', 'fa-chart-pie') %}
+    <a href="{{ url_for('admin_film_form') }}" class="btn btn-primary"><i class="fas fa-plus"></i> فيلم جديد</a>
+    <a href="{{ url_for('admin_parties') }}" class="btn btn-glass"><i class="fas fa-ticket-alt"></i> حفلة جديدة</a>
+{% endcall %}
+<section class="section-sm">
+    <div class="container">
+        <div class="grid-3 mb-4">
+            <div class="stat"><span class="stat-icon"><i class="fas fa-film"></i></span><div><strong>{{ stats.films }}</strong><span>فيلم</span></div></div>
+            <div class="stat"><span class="stat-icon cyan"><i class="fas fa-user-astronaut"></i></span><div><strong>{{ stats.actors }}</strong><span>ممثل</span></div></div>
+            <div class="stat"><span class="stat-icon green"><i class="fas fa-users"></i></span><div><strong>{{ stats.members }}</strong><span>عضو</span></div></div>
+            <div class="stat"><span class="stat-icon gold"><i class="fas fa-star"></i></span><div><strong>{{ stats.reviews }}</strong><span>رأي وتقييم</span></div></div>
+            <div class="stat"><span class="stat-icon"><i class="fas fa-eye"></i></span><div><strong>{{ stats.views }}</strong><span>مشاهدة فردية</span></div></div>
+            <div class="stat"><span class="stat-icon cyan"><i class="fas fa-couch"></i></span><div><strong>{{ stats.seats }}</strong><span>كرسي محجوز في الحفلات</span></div></div>
+        </div>
+        <div class="grid-2">
+            <div class="card-c card-pad">
+                <h2 class="mb-3"><i class="fas fa-eye neon"></i> الأكثر مشاهدة</h2>
+                {% for f in top_viewed %}
+                    <a class="dash-row" href="{{ url_for('film', film_id=f.id) }}"><span class="mini-poster">{{ poster(f, badges=False) }}</span><span class="flex-grow-1"><b>{{ f.title }}</b><small>{{ f.year }} · {{ f.category_name or 'بدون قسم' }}</small></span><span class="chip">{{ f.views }} مشاهدة</span></a>
+                {% endfor %}
+            </div>
+            <div class="card-c card-pad">
+                <h2 class="mb-3"><i class="fas fa-star" style="color:var(--gold)"></i> الأعلى تقييمًا</h2>
+                {% for f in top_rated %}
+                    <a class="dash-row" href="{{ url_for('film', film_id=f.id) }}"><span class="mini-poster">{{ poster(f, badges=False) }}</span><span class="flex-grow-1"><b>{{ f.title }}</b><small>{{ f.reviews_count }} تقييم</small></span>{{ stars(f.avg_rating) }}</a>
+                {% else %}
+                    <p class="text-muted-c mb-0">لسه مفيش تقييمات.</p>
+                {% endfor %}
+            </div>
+            <div class="card-c card-pad">
+                <h2 class="mb-3"><i class="fas fa-ticket-alt neon-cyan"></i> الحفلات الجاية</h2>
+                {% for p in parties %}
+                    <a class="dash-row" href="{{ url_for('party', party_id=p.id) }}"><span class="row-ic"><i class="fas fa-ticket-alt"></i></span><span class="flex-grow-1"><b>{{ p.title }}</b><small>{{ p.starts_at|show_time }} · {{ p.hall }}</small></span><span class="chip chip-cyan">{{ p.booked }}/{{ p.capacity }}</span></a>
+                {% else %}
+                    <p class="text-muted-c mb-0">مفيش حفلات جاية. <a href="{{ url_for('admin_parties') }}">اعمل حفلة</a></p>
+                {% endfor %}
+            </div>
+            <div class="card-c card-pad">
+                <h2 class="mb-3"><i class="fas fa-layer-group neon"></i> الأفلام حسب القسم</h2>
+                {% set most = (by_category|map(attribute='n')|max) if by_category else 0 %}
+                {% for c in by_category %}
+                    <div class="cat-bar"><span><i class="fas {{ c.icon }}"></i> {{ c.name }}</span><span class="bar"><i style="width: {{ (c.n / most * 100) if most else 0 }}%"></i></span><b>{{ c.n }}</b></div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card-c card-pad mt-4">
+            <h2 class="mb-3"><i class="fas fa-comments neon"></i> آخر آراء الأعضاء</h2>
+            {% for r in latest_reviews %}
+                <a class="dash-row" href="{{ url_for('film', film_id=r.film_id) }}#review-{{ r.id }}"><span class="flex-grow-1"><b>{{ r.name }}</b> عن «{{ r.film_title }}»<small>{{ r.body|truncate(110) }}</small></span>{{ stars(r.rating) }}</a>
+            {% else %}
+                <p class="text-muted-c mb-0">لسه محدش كتب رأي.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

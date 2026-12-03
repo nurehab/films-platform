@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.db
+database.db-*
+backups/
+instance/
+static/uploads/*
+HOW_TO_RUN.txt

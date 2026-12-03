@@ -1,0 +1,35 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import headshot, film_card, empty with context %}
+{% block title %}{{ actor.name }}{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <div class="page-head-inner actor-head">
+            {{ headshot(actor, 'xl') }}
+            <div>
+                <span class="kicker" style="color:#FF6B90">ممثل</span>
+                <h1>{{ actor.name }}</h1>
+                <p>
+                    {% if actor.nationality %}<i class="fas fa-globe-africa"></i> {{ actor.nationality }} · {% endif %}
+                    {% if actor.birth_year %}مواليد {{ actor.birth_year }} · {% endif %}
+                    {{ works|length }} {{ 'أعمال' if works|length != 1 else 'عمل' }} على المنصة
+                </p>
+                {% if actor.bio %}<p class="actor-bio">{{ actor.bio }}</p>{% endif %}
+                {% if current_user and current_user.is_admin %}<a class="btn btn-glass btn-sm mt-2" href="{{ url_for('admin_actors', edit=actor.id) }}"><i class="fas fa-pen"></i> تعديل</a>{% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+<section class="section-sm">
+    <div class="container">
+        <div class="section-head"><div><span class="kicker">الفيلموغرافيا</span><h2>أعمال {{ actor.name|first_name }}</h2></div></div>
+        {% if works %}
+            <div class="film-grid">
+                {% for f in works %}{{ film_card(f, role=f.role_name) }}{% endfor %}
+            </div>
+        {% else %}
+            {{ empty('fa-film', 'لسه مفيش أفلام مربوطة', 'الإدارة بتربط الممثل بأفلامه من صفحة تعديل الفيلم.') }}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

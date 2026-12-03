@@ -1,0 +1,36 @@
+{% extends 'layouts/base.html' %}
+{% block title %}تسجيل الدخول{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='auth/auth.css') }}">{% endblock %}
+{% block content %}
+<section class="auth">
+    <div class="auth-card">
+        <form class="auth-form" method="post" data-validate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <h1>أهلاً بيك تاني 🍿</h1>
+            <p>ادخل بحسابك وكمّل من مكان ما وقفت.</p>
+            <div class="mb-3" data-field>
+                <label class="form-label" for="email">الإيميل</label>
+                <input class="form-control ltr text-start" type="email" id="email" name="email" value="{{ email }}" required autocomplete="email" autofocus>
+            </div>
+            <div class="mb-4" data-field>
+                <label class="form-label" for="password">كلمة المرور</label>
+                <div class="password-wrap">
+                    <input class="form-control" type="password" id="password" name="password" required autocomplete="current-password">
+                    <button type="button" class="icon-btn" data-toggle-password="password" aria-label="إظهار كلمة المرور"><i class="far fa-eye"></i></button>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-lg w-100" type="submit"><i class="fas fa-sign-in-alt"></i> دخول</button>
+            <p class="auth-foot">معندكش حساب؟ <a href="{{ url_for('register') }}">اعمل حساب مجاني</a></p>
+        </form>
+        <div class="auth-side" aria-hidden="true">
+            <b>تذكرتك<br>للسينما</b>
+            <ul>
+                <li><i class="fas fa-play"></i> مشاهدة فردية</li>
+                <li><i class="fas fa-ticket-alt"></i> حجز سينما بارتي</li>
+                <li><i class="fas fa-star"></i> تقييم وآراء</li>
+                <li><i class="fas fa-bookmark"></i> قائمتك الخاصة</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

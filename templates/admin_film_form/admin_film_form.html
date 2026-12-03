@@ -1,0 +1,98 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, poster, csrf with context %}
+{% block title %}{{ 'تعديل فيلم' if editing else 'فيلم جديد' }}{% endblock %}
+{% block content %}
+{% call page_head('تعديل «' ~ editing.title ~ '»' if editing else 'إضافة فيلم جديد', 'اسم الفيلم وقسمه وملخصه وبوستره ورابط مشاهدته، وطاقم التمثيل.', 'fa-pen' if editing else 'fa-plus') %}
+    <a href="{{ url_for('admin_films') }}" class="btn btn-glass"><i class="fas fa-arrow-right"></i> رجوع للأفلام</a>
+{% endcall %}
+<section class="section-sm">
+    <div class="container">
+        <form method="post" enctype="multipart/form-data" class="admin-split" data-validate>
+            {{ csrf() }}
+            <div class="card-c card-pad side-form">
+                <h2>البوستر</h2>
+                {% if editing and editing.poster %}
+                    <div style="width: 160px">{{ poster(editing, badges=False) }}</div>
+                    <label class="form-check"><input class="form-check-input" type="checkbox" name="remove_poster" value="1"> <span class="form-check-label">شيل البوستر واستخدم البوستر المولّد</span></label>
+                {% else %}
+                    <p class="text-muted-c small mb-0">لو مرفعتش صورة، المنصة بتعمل بوستر ملوّن فيه اسم الفيلم تلقائي.</p>
+                {% endif %}
+                <div>
+                    <label class="form-label" for="poster">{{ 'غيّر البوستر' if editing and editing.poster else 'ارفع بوستر' }}</label>
+                    <input class="form-control" type="file" id="poster" name="poster" accept="image/png,image/jpeg,image/webp,image/gif">
+                    <div class="form-hint">PNG أو JPG أو WEBP، لحد 5 ميجا. الأفضل بالطول (2:3).</div>
+                </div>
+                <hr class="my-1">
+                <h2>المشاهدة والإعلان</h2>
+                <div data-field>
+                    <label class="form-label" for="watch_url">رابط المشاهدة الفردية</label>
+                    <input class="form-control ltr text-start" type="url" id="watch_url" name="watch_url" value="{{ form.watch_url }}" placeholder="https://www.youtube.com/watch?v=…">
+                    <div class="form-hint">يوتيوب أو فيميو بيشتغل جوه المنصة. سيبه فاضي لو الفيلم مش متاح.</div>
+                </div>
+                <div data-field>
+                    <label class="form-label" for="trailer_url">رابط الإعلان (اختياري)</label>
+                    <input class="form-control ltr text-start" type="url" id="trailer_url" name="trailer_url" value="{{ form.trailer_url }}" placeholder="https://youtu.be/…">
+                </div>
+            </div>
+
+            <div class="card-c card-pad">
+                <div class="row g-3">
+                    <div class="col-md-6" data-field>
+                        <label class="form-label" for="title">اسم الفيلم</label>
+                        <input class="form-control" id="title" name="title" value="{{ form.title }}" maxlength="120" required>
+                    </div>
+                    <div class="col-md-6" data-field>
+                        <label class="form-label" for="original_title">الاسم الأصلي (اختياري)</label>
+                        <input class="form-control ltr text-start" id="original_title" name="original_title" value="{{ form.original_title }}" maxlength="120">
+                    </div>
+                    <div class="col-md-6" data-field>
+                        <label class="form-label" for="category_id">القسم</label>
+                        <select class="form-select" id="category_id" name="category_id">
+                            <option value="">بدون قسم</option>
+                            {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if form.category_id == c.id|string }}>{{ c.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6" data-field>
+                        <label class="form-label" for="genre">النوع</label>
+                        <select class="form-select" id="genre" name="genre" required>
+                            <option value="">اختار…</option>
+                            {% for key, label in GENRES.items() %}<option value="{{ key }}" {{ 'selected' if form.genre == key }}>{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6" data-field>
+                        <label class="form-label" for="year">سنة الإنتاج</label>
+                        <input class="form-control" type="number" id="year" name="year" value="{{ form.year }}" min="1890" max="{{ year_now + 2 }}" required>
+                    </div>
+                    <div class="col-6" data-field>
+                        <label class="form-label" for="duration_min">المدة (بالدقايق)</label>
+                        <input class="form-control" type="number" id="duration_min" name="duration_min" value="{{ form.duration_min }}" min="1" max="600" required>
+                    </div>
+                    <div class="col-12" data-field>
+                        <label class="form-label" for="summary">ملخص القصة</label>
+                        <textarea class="form-control" id="summary" name="summary" rows="5" minlength="10" maxlength="1500" required data-counter="summaryCount">{{ form.summary }}</textarea>
+                        <div class="form-hint"><span id="summaryCount"></span> حرف</div>
+                    </div>
+                </div>
+
+                <h2 class="h4 mt-4 mb-2">طاقم التمثيل</h2>
+                <p class="text-muted-c small">اختار الممثل واكتب اسم دوره. الممثل مش موجود؟ <a href="{{ url_for('admin_actors') }}" target="_blank" rel="noopener">ضيفه الأول</a>.</p>
+                <div class="cast-grid">
+                    {% for actor_id, role in cast %}
+                        <div class="cast-line">
+                            <select class="form-select" name="actor_{{ loop.index0 }}" aria-label="الممثل {{ loop.index }}">
+                                <option value="">— ممثل —</option>
+                                {% for a in actors %}<option value="{{ a.id }}" {{ 'selected' if actor_id == a.id|string }}>{{ a.name }}</option>{% endfor %}
+                            </select>
+                            <input class="form-control" name="role_{{ loop.index0 }}" value="{{ role }}" maxlength="80" placeholder="الدور" aria-label="الدور {{ loop.index }}">
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button class="btn btn-primary btn-lg" type="submit"><i class="fas fa-save"></i> {{ 'حفظ التعديلات' if editing else 'إضافة الفيلم' }}</button>
+                    <a class="btn btn-ghost btn-lg" href="{{ url_for('admin_films') }}">إلغاء</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

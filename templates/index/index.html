@@ -1,0 +1,153 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import poster, film_card, actor_card, party_card, stars, avatar with context %}
+{% block title %}الرئيسية{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='index/index.css') }}">{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <span class="kicker">الليلة في {{ SITE.short_name }}</span>
+            <h1>كل الأفلام في مكان واحد، <span class="neon">والسهرة</span> <span class="neon-cyan">عليك</span></h1>
+            <p class="lead-c">اعرف قصة الفيلم وأبطاله، اقرا آراء الأعضاء وقيّم بنفسك، اتفرج لوحدك، أو احجز كرسيك في حفلة «سينما بارتي» مع ناس بتحب نفس الأفلام.</p>
+            <form class="hero-search" action="{{ url_for('films') }}" role="search">
+                <input type="search" name="q" placeholder="دوّر على فيلم بالاسم…" aria-label="اسم الفيلم">
+                <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> <span class="d-none d-sm-inline">ابحث</span></button>
+            </form>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('parties') }}" class="btn btn-glass"><i class="fas fa-ticket-alt"></i> حفلات سينما بارتي</a>
+                <a href="{{ url_for('films', sort='top') }}" class="btn btn-glass"><i class="fas fa-star"></i> الأعلى تقييمًا</a>
+            </div>
+            <div class="hero-stats">
+                <div><b>{{ stats.films }}</b><span>فيلم</span></div>
+                <div><b>{{ stats.actors }}</b><span>ممثل</span></div>
+                <div><b>{{ stats.members }}</b><span>عضو</span></div>
+                <div><b>{{ stats.reviews }}</b><span>رأي وتقييم</span></div>
+            </div>
+        </div>
+        {% if featured %}
+            <div class="hero-feature">
+                <span class="tag"><i class="fas fa-fire"></i> اختيار الليلة</span>
+                <a href="{{ url_for('film', film_id=featured.id) }}" aria-label="{{ featured.title }}">{{ poster(featured) }}</a>
+                <div class="card-under">
+                    <h3>{{ featured.title }}</h3>
+                    <p>{{ featured.year }} · {{ GENRES[featured.genre] }} · {{ featured.duration_min|duration }}</p>
+                    <div class="d-flex gap-2">
+                        {% if featured.watch_url %}<a href="{{ url_for('watch', film_id=featured.id) }}" class="btn btn-primary btn-sm"><i class="fas fa-play"></i> شاهد</a>{% endif %}
+                        <a href="{{ url_for('film', film_id=featured.id) }}" class="btn btn-glass btn-sm">التفاصيل</a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    {% if strip %}
+        <div class="strip" aria-hidden="true">
+            <div class="strip-track">
+                {% for round in range(2) %}{% for f in strip %}<a href="{{ url_for('film', film_id=f.id) }}" tabindex="-1">{{ poster(f, badges=False) }}</a>{% endfor %}{% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head reveal">
+            <div><span class="kicker">الأقسام</span><h2>اختار ذوقك</h2><p>عربي، إنجليزي، أنمي، إيطالي وغيرهم… كل قسم فيه أفلامه.</p></div>
+        </div>
+        <div class="cat-grid reveal">
+            {% for c in categories %}
+                <a class="cat-tile" href="{{ url_for('films', category=c.id) }}">
+                    <span class="ic"><i class="fas {{ c.icon }}"></i></span>
+                    <span><b>{{ c.name }}</b><small>{{ c.films_count }} فيلم</small></span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section pt-0">
+    <div class="container">
+        <div class="section-head reveal">
+            <div><span class="kicker">جديد المنصة</span><h2>أحدث الأفلام</h2></div>
+            <a class="more" href="{{ url_for('films') }}">كل الأفلام <i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="film-grid reveal">
+            {% for f in latest %}{{ film_card(f) }}{% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if parties %}
+<section class="section party-band">
+    <div class="container">
+        <div class="section-head reveal">
+            <div><span class="kicker">سينما بارتي</span><h2>احجز كرسيك في الحفلة الجاية</h2><p>شاشة كبيرة وناس بتحب نفس الفيلم. اختار مكانك من خريطة القاعة.</p></div>
+            <a class="more" href="{{ url_for('parties') }}">كل الحفلات <i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="grid-3 reveal">
+            {% for p in parties %}{{ party_card(p) }}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if top %}
+<section class="section">
+    <div class="container">
+        <div class="section-head reveal">
+            <div><span class="kicker">بتقييم الأعضاء</span><h2>الأعلى تقييمًا</h2></div>
+            <a class="more" href="{{ url_for('films', sort='top') }}">الترتيب الكامل <i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="film-grid reveal">
+            {% for f in top %}{{ film_card(f) }}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="section {{ 'pt-0' if top }}">
+    <div class="container">
+        <div class="section-head reveal">
+            <div><span class="kicker">النجوم</span><h2>الممثلين وأعمالهم</h2></div>
+            <a class="more" href="{{ url_for('actors') }}">كل الممثلين <i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="grid-4 actors-row reveal">
+            {% for a in actors %}{{ actor_card(a) }}{% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if reviews %}
+<section class="section pt-0">
+    <div class="container">
+        <div class="section-head reveal">
+            <div><span class="kicker">آراء الأعضاء</span><h2>بيقولوا إيه عن الأفلام؟</h2></div>
+        </div>
+        <div class="grid-3 reveal">
+            {% for r in reviews %}
+                <div class="quote-card">
+                    <p>{{ r.body|truncate(170) }}</p>
+                    <div class="review-head">
+                        {{ avatar(r.name, 'sm') }}
+                        <div><b>{{ r.name }}</b><small>عن <a href="{{ url_for('film', film_id=r.film_id) }}#review-{{ r.id }}">{{ r.film_title }}</a> · {{ stars(r.rating) }}</small></div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if not current_user %}
+<section class="section pt-0">
+    <div class="container">
+        <div class="cta reveal">
+            <div>
+                <h2>انضم لعيلة {{ SITE.short_name }}</h2>
+                <p>اعمل حساب مجاني: قيّم الأفلام، اكتب رأيك وردّ على الأعضاء، اعمل قائمة «هتفرج عليه بعدين»، واحجز في حفلات سينما بارتي.</p>
+            </div>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg"><i class="fas fa-user-plus"></i> اعمل حسابك</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

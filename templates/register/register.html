@@ -1,0 +1,45 @@
+{% extends 'layouts/base.html' %}
+{% block title %}حساب جديد{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='auth/auth.css') }}">{% endblock %}
+{% block content %}
+<section class="auth">
+    <div class="auth-card">
+        <form class="auth-form" method="post" data-validate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <h1>اعمل حسابك 🎬</h1>
+            <p>مجاني، وفي أقل من دقيقة.</p>
+            <div class="mb-3" data-field>
+                <label class="form-label" for="name">الاسم</label>
+                <input class="form-control" id="name" name="name" value="{{ form.name }}" minlength="3" maxlength="60" required autocomplete="name">
+            </div>
+            <div class="mb-3" data-field>
+                <label class="form-label" for="email">الإيميل</label>
+                <input class="form-control ltr text-start" type="email" id="email" name="email" value="{{ form.email }}" required autocomplete="email">
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6" data-field>
+                    <label class="form-label" for="password">كلمة المرور</label>
+                    <div class="password-wrap">
+                        <input class="form-control" type="password" id="password" name="password" minlength="6" required autocomplete="new-password" data-msg="6 حروف على الأقل.">
+                        <button type="button" class="icon-btn" data-toggle-password="password" aria-label="إظهار كلمة المرور"><i class="far fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="col-sm-6" data-field>
+                    <label class="form-label" for="confirm">تأكيد كلمة المرور</label>
+                    <input class="form-control" type="password" id="confirm" name="confirm" minlength="6" required autocomplete="new-password">
+                </div>
+            </div>
+            <button class="btn btn-primary btn-lg w-100" type="submit"><i class="fas fa-user-plus"></i> إنشاء الحساب</button>
+            <p class="auth-foot">عندك حساب؟ <a href="{{ url_for('login') }}">ادخل</a></p>
+        </form>
+        <div class="auth-side" aria-hidden="true">
+            <b>انضم<br>للعيلة</b>
+            <ul>
+                <li><i class="fas fa-comments"></i> ناقش الأعضاء</li>
+                <li><i class="fas fa-couch"></i> اختار كرسيك</li>
+                <li><i class="fas fa-user-astronaut"></i> تابع النجوم</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

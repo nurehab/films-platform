@@ -1,0 +1,13 @@
+{% extends 'layouts/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page-head" style="min-height: 60vh; display: grid; align-items: center;">
+    <div class="container text-center">
+        <div class="title-font neon" style="font-size: clamp(5rem, 16vw, 9rem); line-height: 1;">{{ code }}</div>
+        <h1 class="mt-2">{{ title }}</h1>
+        <p class="mb-4">{{ text }}</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary"><i class="fas fa-home"></i> الرئيسية</a>
+        <a href="{{ url_for('films') }}" class="btn btn-glass">الأفلام</a>
+    </div>
+</section>
+{% endblock %}

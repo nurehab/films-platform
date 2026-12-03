@@ -1,0 +1,42 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import film_card, page_head, empty with context %}
+{% block title %}{{ category.name if category else 'الأفلام' }}{% endblock %}
+{% block content %}
+{{ page_head('أفلام ' ~ category.name if category else 'كل الأفلام',
+             category.description if category and category.description else 'دوّر بالاسم، أو صفّي حسب القسم والنوع.',
+             category.icon if category else 'fa-film') }}
+<section class="section-sm">
+    <div class="container">
+        <div class="chips-row" aria-label="الأقسام">
+            <a href="{{ url_for('films', q=q or None, genre=genre or None, sort=sort) }}" class="{{ 'active' if not category_id }}"><i class="fas fa-th"></i> الكل</a>
+            {% for c in categories %}
+                <a href="{{ url_for('films', category=c.id, q=q or None, genre=genre or None, sort=sort) }}" class="{{ 'active' if category_id == c.id }}"><i class="fas {{ c.icon }}"></i> {{ c.name }}</a>
+            {% endfor %}
+        </div>
+        <form class="filter-bar" method="get" role="search">
+            {% if category_id %}<input type="hidden" name="category" value="{{ category_id }}">{% endif %}
+            <div class="search">
+                <i class="fas fa-search"></i>
+                <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="اسم الفيلم بالعربي أو الإنجليزي…" aria-label="بحث بالاسم">
+            </div>
+            <select class="form-select" name="genre" aria-label="النوع" onchange="this.form.submit()">
+                <option value="">كل الأنواع</option>
+                {% for key, label in GENRES.items() %}<option value="{{ key }}" {{ 'selected' if genre == key }}>{{ label }}</option>{% endfor %}
+            </select>
+            <select class="form-select" name="sort" aria-label="الترتيب" onchange="this.form.submit()">
+                {% for key, label in SORTS.items() %}<option value="{{ key }}" {{ 'selected' if sort == key }}>{{ label }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-primary" type="submit">بحث</button>
+        </form>
+
+        <p class="text-muted-c mb-3">{{ films|length }} فيلم{% if q %} لـ «{{ q }}»{% endif %}</p>
+        {% if films %}
+            <div class="film-grid">
+                {% for f in films %}{{ film_card(f) }}{% endfor %}
+            </div>
+        {% else %}
+            {{ empty('fa-video-slash', 'مفيش أفلام بالشكل ده', 'جرّب اسم تاني أو شيل الفلاتر.', url_for('films'), 'كل الأفلام') }}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

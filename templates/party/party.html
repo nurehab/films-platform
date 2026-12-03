@@ -1,0 +1,103 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import poster, csrf with context %}
+{% block title %}{{ party.title }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='party/party.css') }}">{% endblock %}
+{% block content %}
+{% set left = party.capacity - party.booked %}
+{% set can_book = current_user and not current_user.is_admin and not is_past %}
+<section class="page-head">
+    <div class="container party-head">
+        <a class="party-poster" href="{{ url_for('film', film_id=party.film_id) }}" aria-label="{{ party.film_title }}">{{ poster({'id': party.film_id, 'title': party.film_title, 'poster': party.poster, 'genre': party.genre}, badges=False) }}</a>
+        <div>
+            <span class="kicker" style="color:#FF6B90">سينما بارتي</span>
+            <h1>{{ party.title }}</h1>
+            <p class="party-facts">
+                <span><i class="fas fa-film"></i> <a href="{{ url_for('film', film_id=party.film_id) }}">{{ party.film_title }}</a></span>
+                <span><i class="far fa-calendar-alt"></i> {{ party.starts_at|show_time }}</span>
+                <span><i class="fas fa-door-open"></i> {{ party.hall }}</span>
+                <span><i class="far fa-clock"></i> {{ party.duration_min|duration }}</span>
+            </p>
+            {% if party.note %}<p class="party-note">{{ party.note }}</p>{% endif %}
+            {% if is_past %}<span class="chip chip-dark">الحفلة خلصت</span>
+            {% else %}<span class="chip chip-dark"><i class="fas fa-couch"></i> {{ left }} كرسي فاضي من {{ party.capacity }}</span>{% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="section-sm">
+    <div class="container party-layout">
+        <div class="card-c hall-card">
+            <form method="post" id="seatForm" data-max="{{ max_seats - my_seats|length }}">
+                {{ csrf() }}
+                <div class="screen" aria-hidden="true">الشاشة</div>
+                <div class="hall" role="group" aria-label="خريطة كراسي القاعة">
+                    {% for letter, seats in rows %}
+                        <div class="hall-row">
+                            <span class="row-tag">{{ letter }}</span>
+                            <div class="seats" style="--cols: {{ seats|length }}">
+                                {% for code in seats %}
+                                    {% set owner = booked.get(code) %}
+                                    {% set mine = current_user and owner == current_user.id %}
+                                    <label class="seat {{ 'mine' if mine else ('taken' if owner) }} {{ 'aisle' if loop.index == (seats|length // 2) }}" title="{{ code }}{{ ' · كرسيك' if mine else (' · محجوز' if owner) }}">
+                                        <input type="checkbox" name="seat" value="{{ code }}" {{ 'disabled' if owner or not can_book }} aria-label="كرسي {{ code }}{{ ' محجوز' if owner }}">
+                                        <span>{{ code[1:] }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                            <span class="row-tag">{{ letter }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="legend">
+                    <span><i class="seat-dot free"></i> فاضي</span>
+                    <span><i class="seat-dot picked"></i> اختيارك</span>
+                    <span><i class="seat-dot taken"></i> محجوز</span>
+                    {% if current_user and not current_user.is_admin %}<span><i class="seat-dot mine"></i> كراسيك</span>{% endif %}
+                </div>
+                {% if can_book %}
+                    <div class="book-bar">
+                        <div><b id="pickedCount">0</b> كرسي مختار <small id="pickedList" class="text-muted-c"></small></div>
+                        <button class="btn btn-primary" type="submit" id="bookBtn" disabled><i class="fas fa-ticket-alt"></i> احجز</button>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+
+        <aside>
+            {% if my_seats %}
+                <div class="my-ticket" id="ticket">
+                    <div class="mt-top">
+                        <small>تذكرتك</small>
+                        <h3>{{ party.title }}</h3>
+                        <p>{{ party.starts_at|show_time }} · {{ party.hall }}</p>
+                    </div>
+                    <div class="mt-bottom">
+                        <div><small>الكراسي</small><b>{{ my_seats|join('، ') }}</b></div>
+                        <div><small>رقم الحجز</small><b class="ltr">FP-{{ '%04d'|format(party.id) }}-{{ current_user.id }}</b></div>
+                    </div>
+                    {% if not is_past %}
+                        <form method="post" action="{{ url_for('party_cancel', party_id=party.id) }}" data-confirm="تلغي حجز كل كراسيك في الحفلة دي؟" data-confirm-label="إلغاء الحجز">
+                            {{ csrf() }}<button class="btn-link-c danger" type="submit"><i class="fas fa-times"></i> إلغاء الحجز</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+            <div class="card-c card-pad party-info">
+                <h2>إزاي تحجز؟</h2>
+                {% if not current_user %}
+                    <p><a href="{{ url_for('login', next=request.path) }}">سجّل دخولك</a> أو <a href="{{ url_for('register') }}">اعمل حساب</a> علشان تقدر تختار كراسيك.</p>
+                {% elif current_user.is_admin %}
+                    <p>حساب الإدارة بيشوف الحجوزات من <a href="{{ url_for('admin_parties') }}">إدارة الحفلات</a>.</p>
+                {% endif %}
+                <ul>
+                    <li>دوس على الكراسي الفاضية علشان تختارها.</li>
+                    <li>تقدر تحجز لحد {{ max_seats }} كراسي في الحفلة الواحدة.</li>
+                    <li>تقدر تلغي الحجز في أي وقت قبل ميعاد الحفلة.</li>
+                    <li>تعالى قبل الميعاد بربع ساعة 🍿</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}
+{% block page_js %}<script src="{{ url_for('static', filename='party/party.js') }}"></script>{% endblock %}

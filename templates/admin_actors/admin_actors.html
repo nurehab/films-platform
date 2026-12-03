@@ -1,0 +1,48 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, headshot, empty, csrf with context %}
+{% block title %}إدارة الممثلين{% endblock %}
+{% block content %}
+{{ page_head('الممثلين', 'بيانات كل ممثل وصورته. ربط الممثل بأفلامه بيتم من صفحة تعديل الفيلم.', 'fa-user-astronaut') }}
+<section class="section-sm">
+    <div class="container admin-split">
+        <form method="post" enctype="multipart/form-data" class="card-c card-pad side-form" data-validate action="{{ url_for('admin_actors', edit=editing.id) if editing else url_for('admin_actors') }}">
+            {{ csrf() }}
+            <h2>{{ 'تعديل ' ~ editing.name if editing else 'ممثل جديد' }}</h2>
+            <div data-field><label class="form-label" for="name">الاسم</label><input class="form-control" id="name" name="name" value="{{ form.name }}" minlength="2" maxlength="80" required></div>
+            <div class="row g-2">
+                <div class="col-7" data-field><label class="form-label" for="nationality">الجنسية</label><input class="form-control" id="nationality" name="nationality" value="{{ form.nationality }}" maxlength="40"></div>
+                <div class="col-5" data-field><label class="form-label" for="birth_year">سنة الميلاد</label><input class="form-control" type="number" id="birth_year" name="birth_year" value="{{ form.birth_year }}" min="1850" max="{{ year_now }}"></div>
+            </div>
+            <div data-field><label class="form-label" for="bio">نبذة</label><textarea class="form-control" id="bio" name="bio" rows="3" maxlength="800">{{ form.bio }}</textarea></div>
+            <div>
+                <label class="form-label" for="photo">الصورة</label>
+                <input class="form-control" type="file" id="photo" name="photo" accept="image/png,image/jpeg,image/webp,image/gif">
+                {% if editing and editing.photo %}<label class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_photo" value="1"> <span>شيل الصورة الحالية</span></label>{% endif %}
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary flex-grow-1" type="submit"><i class="fas fa-save"></i> {{ 'حفظ' if editing else 'إضافة' }}</button>
+                {% if editing %}<a class="btn btn-ghost" href="{{ url_for('admin_actors') }}">إلغاء</a>{% endif %}
+            </div>
+        </form>
+        <div class="row-list">
+            {% for a in actors %}
+                <div class="card-c row-item {{ 'editing' if editing and editing.id == a.id }}">
+                    {{ headshot(a, 'sm') }}
+                    <div class="row-body">
+                        <h3><a href="{{ url_for('actor', actor_id=a.id) }}" class="text-reset">{{ a.name }}</a></h3>
+                        <p>{{ a.nationality or 'بدون جنسية' }}{% if a.birth_year %} · {{ a.birth_year }}{% endif %} · {{ a.works }} عمل</p>
+                    </div>
+                    <div class="row-actions">
+                        <a class="icon-btn" href="{{ url_for('admin_actors', edit=a.id) }}" aria-label="تعديل {{ a.name }}"><i class="fas fa-pen"></i></a>
+                        <form method="post" action="{{ url_for('admin_actor_delete', actor_id=a.id) }}" data-confirm="تحذف {{ a.name }}؟ أفلامه هتفضل موجودة بس من غيره في الطاقم.">
+                            {{ csrf() }}<button class="icon-btn" type="submit" aria-label="حذف {{ a.name }}"><i class="far fa-trash-alt"></i></button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                {{ empty('fa-user-astronaut', 'مفيش ممثلين', 'ضيف أول ممثل من الفورم.') }}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

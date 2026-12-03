@@ -1,0 +1,45 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, poster, stars, empty, csrf with context %}
+{% block title %}إدارة الأفلام{% endblock %}
+{% block content %}
+{% call page_head('الأفلام', 'أضف أفلام جديدة، عدّلها، اربطها بالممثلين، أو احذفها.', 'fa-film') %}
+    <a href="{{ url_for('admin_film_form') }}" class="btn btn-primary"><i class="fas fa-plus"></i> فيلم جديد</a>
+{% endcall %}
+<section class="section-sm">
+    <div class="container">
+        <form class="filter-bar" method="get" role="search">
+            <div class="search"><i class="fas fa-search"></i><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="اسم الفيلم…" aria-label="بحث"></div>
+            <button class="btn btn-primary" type="submit">بحث</button>
+        </form>
+        {% if films %}
+            <div class="table-wrap">
+                <table class="table-c">
+                    <thead><tr><th>الفيلم</th><th>القسم والنوع</th><th>السنة</th><th>التقييم</th><th>المشاهدة</th><th></th></tr></thead>
+                    <tbody>
+                        {% for f in films %}
+                            <tr>
+                                <td><div class="d-flex align-items-center gap-3"><span class="mini-poster">{{ poster(f, badges=False) }}</span><div><a class="cell-title" href="{{ url_for('film', film_id=f.id) }}">{{ f.title }}</a>{% if f.original_title %}<div class="cell-sub ltr text-end">{{ f.original_title }}</div>{% endif %}</div></div></td>
+                                <td><span class="chip">{{ f.category_name or 'بدون قسم' }}</span> <span class="cell-sub">{{ GENRES[f.genre] }}</span></td>
+                                <td>{{ f.year }}</td>
+                                <td>{% if f.avg_rating %}{{ stars(f.avg_rating) }} <span class="cell-sub">({{ f.reviews_count }})</span>{% else %}<span class="cell-sub">—</span>{% endif %}</td>
+                                <td>{% if f.watch_url %}<span class="chip chip-green"><i class="fas fa-play"></i> متاح · {{ f.views }}</span>{% else %}<span class="cell-sub">غير متاح</span>{% endif %}</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <a class="icon-btn" href="{{ url_for('admin_film_form', film_id=f.id) }}" aria-label="تعديل {{ f.title }}" title="تعديل"><i class="fas fa-pen"></i></a>
+                                        <a class="icon-btn" href="{{ url_for('admin_parties', film=f.id) }}" aria-label="حفلة لـ {{ f.title }}" title="اعمل حفلة"><i class="fas fa-ticket-alt"></i></a>
+                                        <form method="post" action="{{ url_for('admin_film_delete', film_id=f.id) }}" data-confirm="تحذف «{{ f.title }}»؟ هتتحذف معاه آراؤه وحفلاته وحجوزاتها.">
+                                            {{ csrf() }}<button class="icon-btn" type="submit" aria-label="حذف {{ f.title }}" title="حذف"><i class="far fa-trash-alt"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            {{ empty('fa-film', 'مفيش أفلام', 'ابدأ بإضافة أول فيلم.', url_for('admin_film_form'), 'فيلم جديد') }}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

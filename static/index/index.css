@@ -1,0 +1,11 @@
+/* Home page */
+.party-band { background: linear-gradient(180deg, var(--surface-2), var(--bg)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.actors-row { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px; }
+.actors-row .headshot { width: 76px; height: 76px; font-size: 1.5rem; }
+.actors-row .actor-card { padding: 18px 8px 14px; }
+@media (max-width: 1199.98px) { .actors-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) { .actors-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: 34px; border-radius: 24px; color: #fff;
+    background: radial-gradient(500px 200px at 90% 0%, rgba(255, 46, 99, .55), transparent 70%), radial-gradient(400px 200px at 0% 100%, rgba(8, 217, 214, .35), transparent 70%), #0B0B12; }
+.cta h2 { margin: 0 0 6px; color: #fff; font-size: clamp(1.6rem, 3.4vw, 2.2rem); }
+.cta p { margin: 0; max-width: 620px; color: #C9C3DA; }

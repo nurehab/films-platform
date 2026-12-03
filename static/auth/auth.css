@@ -1,0 +1,16 @@
+/* Login and register: a ticket-shaped card on a neon night background */
+.auth { position: relative; display: grid; place-items: center; min-height: calc(100vh - 72px); padding: 40px 16px; overflow: hidden;
+    background: radial-gradient(600px 300px at 90% 10%, rgba(255, 46, 99, .35), transparent 70%), radial-gradient(500px 260px at 0% 90%, rgba(8, 217, 214, .25), transparent 70%), var(--night); }
+.auth-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 230px; width: min(860px, 100%); overflow: hidden; border-radius: 24px; background: var(--surface); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .8); }
+.auth-form { padding: 34px; }
+.auth-form h1 { margin: 0 0 4px; font-size: 2rem; }
+.auth-form > p { margin: 0 0 22px; color: var(--muted); }
+.auth-side { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 28px 22px; background: #0B0B12; color: #DCD6EA; border-right: 2px dashed rgba(255, 255, 255, .2); }
+.auth-side::before, .auth-side::after { content: ''; position: absolute; right: -14px; width: 26px; height: 26px; border-radius: 50%; background: var(--night); }
+.auth-side::before { top: -13px; } .auth-side::after { bottom: -13px; }
+.auth-side b { color: #FF5A84; font-family: var(--font-title); font-weight: 400; font-size: 1.6rem; line-height: 1.2; text-shadow: 0 0 12px rgba(255, 46, 99, .6); }
+.auth-side li { margin-bottom: 6px; font-size: 14px; }
+.auth-side ul { margin: 0; padding: 0; list-style: none; }
+.auth-side li i { width: 20px; color: #08D9D6; }
+.auth-foot { margin-top: 18px; color: var(--muted); font-size: 14px; text-align: center; }
+@media (max-width: 767.98px) { .auth-card { grid-template-columns: minmax(0, 1fr); } .auth-side { display: none; } .auth-form { padding: 26px 20px; } }

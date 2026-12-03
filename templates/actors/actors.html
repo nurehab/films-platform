@@ -1,0 +1,24 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import actor_card, page_head, empty with context %}
+{% block title %}الممثلين{% endblock %}
+{% block content %}
+{{ page_head('الممثلين', 'نجوم من كل حتة في العالم، وكل ممثل معاه أعماله على المنصة.', 'fa-user-astronaut') }}
+<section class="section-sm">
+    <div class="container">
+        <form class="filter-bar" method="get" role="search">
+            <div class="search">
+                <i class="fas fa-search"></i>
+                <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="اسم الممثل أو بلده…" aria-label="بحث عن ممثل">
+            </div>
+            <button class="btn btn-primary" type="submit">بحث</button>
+        </form>
+        {% if actors %}
+            <div class="grid-4 actors-grid">
+                {% for a in actors %}{{ actor_card(a) }}{% endfor %}
+            </div>
+        {% else %}
+            {{ empty('fa-user-slash', 'مفيش ممثل بالاسم ده', 'جرّب تكتب الاسم بطريقة تانية.', url_for('actors'), 'كل الممثلين') }}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
